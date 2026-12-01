@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T10:27:50.993Z",
+  "generatedAt": "2026-12-01T10:40:41.392Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2053,6 +2053,18 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "Andromeda Galaxy (M31), with Companions M32 and M110"
+    },
+    {
+      "id": 186,
+      "category": "ASTRO",
+      "set": "Deep sky",
+      "year": "2026",
+      "fileName": "IGC1848_SOULNEBULA_FINAL_COMP_HUBBLE_1.1_.png",
+      "fileId": "1dWoXl4jG_CkT5xe5UAiJs8-pV59sX4ku",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Soul Nebula (IC 1848), Hubble Palette, Cassiopeia"
     }
   ]
 }
