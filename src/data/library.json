@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T10:40:41.392Z",
+  "generatedAt": "2026-12-02T04:51:14.379Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2065,6 +2065,18 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "Soul Nebula (IC 1848), Hubble Palette, Cassiopeia"
+    },
+    {
+      "id": 187,
+      "category": "ASTRO",
+      "set": "Deep sky",
+      "year": "2026",
+      "fileName": "M33_JOYDEEP_FINAL_EXPO.png",
+      "fileId": "1cHEEG0cd6RazycYRoi24pToZgSVsLiDM",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Triangulum Galaxy (M33)"
     }
   ]
 }
