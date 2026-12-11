@@ -46,7 +46,7 @@ if (!summary || !set) throw new Error(`Unknown route: ${discipline}/${setSlug}`)
       images={set.rows.map((row) => ({
         fileId: row.fileId,
         alt: row.altText || row.title || row.fileName,
-        caption: row.caption || row.title,
+        caption: row.caption || row.title || row.fileName,
       }))}
       columns="repeat(auto-fill, minmax(280px, 1fr))"
     />

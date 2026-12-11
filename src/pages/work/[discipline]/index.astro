@@ -61,7 +61,7 @@ const yearSpan = (from?: number, to?: number) =>
                 images={set.rows.map((row) => ({
                   fileId: row.fileId,
                   alt: row.altText || row.title || row.fileName,
-                  caption: row.caption || row.title,
+                  caption: row.caption || row.title || row.fileName,
                 }))}
               />
             </div>

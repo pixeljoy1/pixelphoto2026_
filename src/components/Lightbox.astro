@@ -24,6 +24,7 @@ const resolveUrl = (p: string) => (/^https?:\/\//.test(p) ? p : `${base}${p}`);
 
 const payload = available.map((r) => ({
   full: resolveUrl(r.asset!.full),
+  thumb: resolveUrl(r.asset!.thumb),
   alt: r.alt,
   caption: r.caption ?? '',
 }));
@@ -113,7 +114,7 @@ const payload = available.map((r) => ({
 
       const wrapper = root.parentElement;
       const payloadEl = wrapper?.querySelector<HTMLScriptElement>('[data-lightbox-payload]');
-      const images: { full: string; alt: string; caption: string }[] = payloadEl
+      const images: { full: string; thumb: string; alt: string; caption: string }[] = payloadEl
         ? JSON.parse(payloadEl.textContent || '[]')
         : [];
       const tiles = wrapper?.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]') ?? [];
@@ -147,6 +148,11 @@ const payload = available.map((r) => ({
             const ctx = probeCanvas.getContext('2d', { willReadFrequently: true });
             if (!ctx) return;
             ctx.drawImage(probe, 0, 0, size, size);
+            // One readback for the whole canvas instead of five separate
+            // getImageData calls — each forces its own synchronous GPU
+            // readback, and five of them was enough to visibly stall the
+            // dialog's own open/fade transition on a large source image.
+            const { data } = ctx.getImageData(0, 0, size, size);
             const points: [number, number, string][] = [
               [0.22, 0.22, '--glow-tl'],
               [0.78, 0.22, '--glow-tr'],
@@ -157,8 +163,11 @@ const payload = available.map((r) => ({
             for (const [px, py, varName] of points) {
               const x = Math.min(size - 1, Math.floor(px * size));
               const y = Math.min(size - 1, Math.floor(py * size));
-              const { data } = ctx.getImageData(x, y, 1, 1);
-              glowEl.style.setProperty(varName, `rgb(${data[0]}, ${data[1]}, ${data[2]})`);
+              const offset = (y * size + x) * 4;
+              glowEl.style.setProperty(
+                varName,
+                `rgb(${data[offset]}, ${data[offset + 1]}, ${data[offset + 2]})`,
+              );
             }
             glowEl.classList.add('is-ready');
           } catch {
@@ -210,12 +219,25 @@ const payload = available.map((r) => ({
         if (!imgEl || !captionEl || !counterEl) return;
 
         const finish = () => {
-          imgEl.src = data.full;
+          // Show the thumbnail first — it's the same resource already
+          // decoded for the grid tile, so this paints instantly — then
+          // upgrade to the full-resolution file once IT decodes. Some of
+          // these astro frames are large enough that decoding the full
+          // version was visibly stalling the dialog's own open/fade-in
+          // (and everything in it: the mount, its shadow, the backdrop)
+          // for the better part of a second.
+          imgEl.src = data.thumb;
           imgEl.alt = data.alt || '';
           captionEl.textContent = data.caption || '';
           counterEl.textContent = images.length > 1 ? `${currentIndex + 1} / ${images.length}` : '';
-          updateGlow(data.full);
           requestAnimationFrame(() => imgEl.classList.remove('is-switching'));
+          updateGlow(data.thumb);
+
+          const upgrade = new window.Image();
+          upgrade.onload = () => {
+            if (images[currentIndex] === data) imgEl.src = data.full;
+          };
+          upgrade.src = data.full;
         };
 
         if (skipFade) {
@@ -239,9 +261,14 @@ const payload = available.map((r) => ({
         root.classList.add('is-open');
         root.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-        show(i, true);
         closeBtn?.focus();
         document.addEventListener('keydown', onKeydown);
+        // Loading a large full-res source (some of these astro frames are
+        // 40+ megapixels) in the same tick as adding .is-open was blocking
+        // the dialog's own fade-in — the mount, its heavy shadow, and the
+        // backdrop all sat invisible for the better part of a second on
+        // those frames. Let the open transition start on its own first.
+        requestAnimationFrame(() => show(i, true));
       }
 
       function close() {
@@ -511,6 +538,13 @@ const payload = available.map((r) => ({
     background: var(--ink);
     opacity: 0;
     visibility: hidden;
+    /* Promote to its own compositor layer so the fade-in runs independent
+       of main-thread work — decoding some of these astro frames (40+
+       megapixel, often progressive JPEGs) can tie up the main thread for
+       the better part of a second, which was otherwise visibly stalling
+       this transition (and everything in it: the mount, its shadow, the
+       backdrop) until the decode finished. */
+    will-change: opacity;
     transition: opacity 0.22s ease;
   }
 
@@ -525,6 +559,12 @@ const payload = available.map((r) => ({
   .lightbox-glow {
     position: absolute;
     inset: -15%;
+    /* Own compositor layer so the heavy blur filter is rasterized once
+       and then just composited through the lightbox's opacity fade,
+       instead of being re-rasterized on every frame of that transition
+       (which was stalling the dialog's open animation for ~1s). */
+    transform: translateZ(0);
+    will-change: filter, opacity;
     --glow-tl: #1a1a1d;
     --glow-tr: #1a1a1d;
     --glow-c: #1a1a1d;
@@ -572,8 +612,11 @@ const payload = available.map((r) => ({
     border: var(--mount-border) solid var(--ink-soft);
     background: var(--paper);
     padding: var(--mount-pad);
+    /* Own compositor layer, same reasoning as .lightbox-glow above. */
+    transform: translateZ(0);
+    will-change: box-shadow, transform;
     box-shadow:
-      0 0 100px 20px rgba(0, 0, 0, 0.55),
+      0 0 80px 18px rgba(0, 0, 0, 0.55),
       0 50px 90px -30px rgba(0, 0, 0, 0.8),
       0 12px 28px rgba(0, 0, 0, 0.5);
     transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.3s ease;
