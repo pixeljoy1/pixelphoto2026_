@@ -73,6 +73,7 @@ const payload = available.map((r) => ({
 </div>
 
 <div class="lightbox" data-lightbox-root aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="lightbox-glow" data-lightbox-glow aria-hidden="true"></div>
   <div class="lightbox-backdrop" data-lightbox-backdrop></div>
   <div class="lightbox-stage">
     <span class="lightbox-mount">
@@ -80,7 +81,7 @@ const payload = available.map((r) => ({
     </span>
   </div>
   <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Close">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1">
       <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
     </svg>
   </button>
@@ -98,6 +99,7 @@ const payload = available.map((r) => ({
     <span class="lightbox-caption" data-lightbox-caption></span>
     <span class="lightbox-counter" data-lightbox-counter></span>
   </div>
+  <canvas data-lightbox-probe width="16" height="16" hidden></canvas>
 </div>
 
 <script type="application/json" data-lightbox-payload set:html={JSON.stringify(payload)} />
@@ -123,7 +125,49 @@ const payload = available.map((r) => ({
       const closeBtn = root.querySelector<HTMLButtonElement>('[data-lightbox-close]');
       const prevBtn = root.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+      const glowEl = root.querySelector<HTMLElement>('[data-lightbox-glow]');
+      const probeCanvas = root.querySelector<HTMLCanvasElement>('[data-lightbox-probe]');
       if (!imgEl || !captionEl || !counterEl || !backdrop || !closeBtn) return;
+
+      // Ambient backdrop glow: sample a handful of points from the current
+      // photo onto a tiny offscreen canvas and turn them into a soft, blurred
+      // gradient behind the image — a contextual backsplash instead of a flat
+      // dark field. Falls back to the default dark glow (set in CSS) if the
+      // image is cross-origin (Drive hotlink) and taints the canvas.
+      let glowRequestId = 0;
+      function updateGlow(src: string) {
+        if (!glowEl || !probeCanvas) return;
+        const requestId = ++glowRequestId;
+        const probe = new window.Image();
+        probe.crossOrigin = 'anonymous';
+        probe.onload = () => {
+          if (requestId !== glowRequestId) return; // a newer image superseded this one
+          try {
+            const size = probeCanvas.width;
+            const ctx = probeCanvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) return;
+            ctx.drawImage(probe, 0, 0, size, size);
+            const points: [number, number, string][] = [
+              [0.22, 0.22, '--glow-tl'],
+              [0.78, 0.22, '--glow-tr'],
+              [0.5, 0.5, '--glow-c'],
+              [0.22, 0.78, '--glow-bl'],
+              [0.78, 0.78, '--glow-br'],
+            ];
+            for (const [px, py, varName] of points) {
+              const x = Math.min(size - 1, Math.floor(px * size));
+              const y = Math.min(size - 1, Math.floor(py * size));
+              const { data } = ctx.getImageData(x, y, 1, 1);
+              glowEl.style.setProperty(varName, `rgb(${data[0]}, ${data[1]}, ${data[2]})`);
+            }
+            glowEl.classList.add('is-ready');
+          } catch {
+            // Tainted canvas (cross-origin image without CORS headers) — keep
+            // whatever glow is already showing rather than erroring out.
+          }
+        };
+        probe.src = src;
+      }
 
       let currentIndex = 0;
       let lastFocused: HTMLElement | null = null;
@@ -170,6 +214,7 @@ const payload = available.map((r) => ({
           imgEl.alt = data.alt || '';
           captionEl.textContent = data.caption || '';
           counterEl.textContent = images.length > 1 ? `${currentIndex + 1} / ${images.length}` : '';
+          updateGlow(data.full);
           requestAnimationFrame(() => imgEl.classList.remove('is-switching'));
         };
 
@@ -462,6 +507,8 @@ const payload = available.map((r) => ({
     position: fixed;
     inset: 0;
     z-index: 100;
+    overflow: hidden;
+    background: var(--ink);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.22s ease;
@@ -472,10 +519,36 @@ const payload = available.map((r) => ({
     visibility: visible;
   }
 
+  /* Contextual backsplash: a handful of colors sampled from the current
+     photo (see updateGlow in the script below), rendered as soft radial
+     pools and heavily blurred into an ambient wash behind the image. */
+  .lightbox-glow {
+    position: absolute;
+    inset: -15%;
+    --glow-tl: #1a1a1d;
+    --glow-tr: #1a1a1d;
+    --glow-c: #1a1a1d;
+    --glow-bl: #1a1a1d;
+    --glow-br: #1a1a1d;
+    background:
+      radial-gradient(circle at 22% 22%, var(--glow-tl) 0%, transparent 58%),
+      radial-gradient(circle at 78% 22%, var(--glow-tr) 0%, transparent 58%),
+      radial-gradient(circle at 50% 50%, var(--glow-c) 0%, transparent 62%),
+      radial-gradient(circle at 22% 78%, var(--glow-bl) 0%, transparent 58%),
+      radial-gradient(circle at 78% 78%, var(--glow-br) 0%, transparent 58%);
+    filter: blur(110px) saturate(1.35);
+    opacity: 0.55;
+    transition: opacity 0.6s ease;
+  }
+
+  .lightbox-glow.is-ready {
+    opacity: 0.85;
+  }
+
   .lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--ink);
+    background: rgba(9, 9, 10, 0.62);
   }
 
   .lightbox-stage {
@@ -538,22 +611,27 @@ const payload = available.map((r) => ({
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
     color: var(--paper);
-    background: rgba(26, 26, 29, 0.6);
+    background: transparent;
     cursor: pointer;
-    z-index: 2;
+    z-index: 3;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .lightbox-btn:hover,
   .lightbox-btn:focus-visible {
     color: var(--signal);
+    background: rgba(255, 255, 255, 0.08);
   }
 
   .lightbox-close {
-    top: 1rem;
-    right: 1rem;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
   }
 
   .lightbox-prev {
@@ -570,21 +648,31 @@ const payload = available.map((r) => ({
 
   .lightbox-meta {
     position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
+    top: 1.75rem;
+    left: 1.75rem;
+    right: 6rem;
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: var(--t-meta);
-    letter-spacing: 0.06em;
-    color: var(--muted);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    z-index: 3;
+    font-family: 'Lato', system-ui, sans-serif;
     pointer-events: none;
   }
 
   .lightbox-caption {
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
     color: var(--paper);
+  }
+
+  .lightbox-counter {
+    font-size: 0.6875rem;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(242, 240, 236, 0.58);
   }
 
   @media (max-width: 640px) {
@@ -592,13 +680,16 @@ const payload = available.map((r) => ({
     .lightbox-next {
       width: 3.25rem;
       height: 3.25rem;
-      background: rgba(26, 26, 29, 0.75);
+      background: rgba(26, 26, 29, 0.55);
     }
     .lightbox-prev {
       left: 0.25rem;
     }
     .lightbox-next {
       right: 0.25rem;
+    }
+    .lightbox-meta {
+      right: 4.5rem;
     }
   }
 </style>
