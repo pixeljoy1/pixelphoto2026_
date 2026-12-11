@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T06:47:26.126Z",
+  "generatedAt": "2026-12-11T07:58:15.462Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2083,12 +2083,12 @@
       "category": "ASTRO",
       "set": "Deep sky",
       "year": "2026",
-      "fileName": "Rosette_FINAL_COMP_8DEC_FINALEXPO_.jpg",
-      "fileId": "1PNWsMSZ09C0GOhq59_EFM69lNyYs4DSU",
+      "fileName": "FINAL_COMP1.1_ROSETTTE_HOO_.jpg",
+      "fileId": "1scKEGYTibbrhcynGN-IwW0T1cHafCcYW",
       "state": "EXPORTED",
       "onSite": true,
       "onSiteExplicitNo": false,
-      "title": "Rosette Nebula (NGC 2244), from Treetops Cottage, Naggar"
+      "title": "Rosette Nebula (NGC 2237/2244), HOO Palette, Treetops Cottage, Naggar"
     }
   ]
 }
