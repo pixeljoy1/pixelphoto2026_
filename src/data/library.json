@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T09:01:15.247Z",
+  "generatedAt": "2026-12-11T09:55:53.571Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2089,6 +2089,30 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "Rosette Nebula (NGC 2237), Dynamic Foraxx Palette, Treetops Cottage, Naggar"
+    },
+    {
+      "id": 190,
+      "category": "ASTRO",
+      "set": "Deep sky",
+      "year": "2026",
+      "fileName": "Rosette_FINAL_COMP_8DEC_FINALEXPO_.jpg",
+      "fileId": "1PNWsMSZ09C0GOhq59_EFM69lNyYs4DSU",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Rosette Nebula (NGC 2244), Duo-Band Palette, Treetops Cottage, Naggar"
+    },
+    {
+      "id": 191,
+      "category": "ASTRO",
+      "set": "Deep sky",
+      "year": "2026",
+      "fileName": "FINAL_COMP1.1_ROSETTTE_HOO_.jpg",
+      "fileId": "1scKEGYTibbrhcynGN-IwW0T1cHafCcYW",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Rosette Nebula (NGC 2237/2244), HOO Palette, Treetops Cottage, Naggar"
     }
   ]
 }
