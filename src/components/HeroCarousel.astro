@@ -30,17 +30,33 @@ interface Slide {
 
 const PER_DISCIPLINE = 5;
 
+// Hero-carousel-only picks: guaranteed to be included whenever their
+// discipline is pulled in, regardless of where they fall in the set's
+// own (chronological/CSV) display order on its actual gallery page.
+const FEATURED_FILE_IDS = new Set<string>([
+  '1jsUWYL4g2NtwYOpyZHKbm8PnMr7HiNZY', // Rosette Nebula, Dynamic Foraxx palette
+]);
+
 // Round-robins across a discipline's sets (one row from each per pass)
 // so a 5-pick favors "one from every set" over "five from the biggest set".
+// Featured rows are floated to the front of their own set first (on a
+// local copy — this never touches the set's real display order) so a
+// small n-pick still reliably surfaces them.
 function pickVaried(sets: SetSummary[], n: number): LibraryRow[] {
+  const orderedSets = sets.map((s) => ({
+    ...s,
+    rows: [...s.rows].sort(
+      (a, b) => Number(FEATURED_FILE_IDS.has(b.fileId)) - Number(FEATURED_FILE_IDS.has(a.fileId)),
+    ),
+  }));
   const picks: LibraryRow[] = [];
-  const cursor = sets.map(() => 0);
+  const cursor = orderedSets.map(() => 0);
   let added = true;
   while (picks.length < n && added) {
     added = false;
-    for (let i = 0; i < sets.length && picks.length < n; i++) {
-      if (cursor[i] < sets[i].rows.length) {
-        picks.push(sets[i].rows[cursor[i]]);
+    for (let i = 0; i < orderedSets.length && picks.length < n; i++) {
+      if (cursor[i] < orderedSets[i].rows.length) {
+        picks.push(orderedSets[i].rows[cursor[i]]);
         cursor[i]++;
         added = true;
       }
