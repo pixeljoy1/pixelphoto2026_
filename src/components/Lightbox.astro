@@ -613,20 +613,33 @@ const payload = available.map((r) => ({
     background: var(--paper);
     padding: var(--mount-pad);
     /* Own compositor layer, same reasoning as .lightbox-glow above. */
-    will-change: box-shadow, opacity, transform;
+    will-change: opacity, transform;
     box-shadow:
-      0 0 80px 18px rgba(0, 0, 0, 0.55),
-      0 50px 90px -30px rgba(0, 0, 0, 0.8),
-      0 12px 28px rgba(0, 0, 0, 0.5);
+      /* Dark, high-contrast ring right against the mount, on all sides —
+         what actually reads as "a shadow" against a bright/warm glow
+         backdrop; against a sampled-color glow that's often brightest
+         closest to the frame, a thin or soft-only shadow gets washed out
+         completely on the left/right, where there's no floor to pool
+         against (unlike directly below). This one has to hold its own
+         contrast regardless of what's behind it. */
+      0 0 24px 16px rgba(0, 0, 0, 1),
+      0 0 110px 26px rgba(0, 0, 0, 0.65),
+      0 60px 110px -25px rgba(0, 0, 0, 0.88),
+      0 16px 32px rgba(0, 0, 0, 0.6);
     /* Starts lifted/settling rather than just sitting there as the parent
        fades in — the mount (and its heavy shadow) rises into place on its
        own quick beat, timed to start the instant .is-open lands rather
-       than trailing behind the backdrop fade. */
+       than trailing behind the backdrop fade. The shadow itself is never
+       animated directly (expensive to re-rasterize every frame) — instead
+       the whole layer, shadow included, is already painted once and just
+       carried along by the opacity/transform animation below, which is
+       cheap (compositor-only). A touch of overshoot on the settle reads
+       as a definite "drop into place" rather than a plain fade. */
     opacity: 0;
-    transform: translateZ(0) translateY(26px) scale(0.97);
+    transform: translateZ(0) translateY(42px) scale(0.93);
     transition:
       opacity 0.22s ease,
-      transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.42s cubic-bezier(0.22, 1.42, 0.36, 1),
       border-color 0.3s ease;
   }
 
