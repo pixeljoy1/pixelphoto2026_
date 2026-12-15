@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T05:50:38.897Z",
+  "generatedAt": "2026-12-15T06:34:07.772Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2117,7 +2117,7 @@
     {
       "id": 192,
       "category": "ASTRO",
-      "set": "Processed from Other Sources",
+      "set": "Deep sky",
       "year": "2026",
       "fileName": "FINAL_IC1805_HEART_.jpg",
       "fileId": "1Z7Uav8EPj87YjPk7O5ZIpAneFXmtgeVS",
