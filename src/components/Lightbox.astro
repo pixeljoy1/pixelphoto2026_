@@ -614,6 +614,18 @@ const payload = available.map((r) => ({
     padding: var(--mount-pad);
     /* Own compositor layer, same reasoning as .lightbox-glow above. */
     will-change: opacity, transform;
+    /* Fixed pixel sizes here looked fine at a ~1600px-wide viewport but
+       shrank to near-nothing — proportionally and in absolute screen
+       space — on a large/high-res desktop window, which is exactly where
+       this was reported invisible. Scaling with vw (clamped so it never
+       gets silly on a phone or a huge monitor) keeps the shadow reading
+       the same relative size everywhere. */
+    --shadow-core-spread: clamp(16px, 2.4vw, 56px);
+    --shadow-core-blur: clamp(24px, 3.4vw, 80px);
+    --shadow-ambient-blur: clamp(110px, 10vw, 220px);
+    --shadow-ambient-spread: clamp(26px, 3vw, 60px);
+    --shadow-drop-y: clamp(60px, 6vw, 130px);
+    --shadow-drop-blur: clamp(110px, 11vw, 220px);
     box-shadow:
       /* Dark, high-contrast ring right against the mount, on all sides —
          what actually reads as "a shadow" against a bright/warm glow
@@ -622,9 +634,9 @@ const payload = available.map((r) => ({
          completely on the left/right, where there's no floor to pool
          against (unlike directly below). This one has to hold its own
          contrast regardless of what's behind it. */
-      0 0 24px 16px rgba(0, 0, 0, 1),
-      0 0 110px 26px rgba(0, 0, 0, 0.65),
-      0 60px 110px -25px rgba(0, 0, 0, 0.88),
+      0 0 var(--shadow-core-blur) var(--shadow-core-spread) rgba(0, 0, 0, 1),
+      0 0 var(--shadow-ambient-blur) var(--shadow-ambient-spread) rgba(0, 0, 0, 0.65),
+      0 var(--shadow-drop-y) var(--shadow-drop-blur) calc(var(--shadow-drop-y) * -0.4) rgba(0, 0, 0, 0.88),
       0 16px 32px rgba(0, 0, 0, 0.6);
     /* Starts lifted/settling rather than just sitting there as the parent
        fades in — the mount (and its heavy shadow) rises into place on its
