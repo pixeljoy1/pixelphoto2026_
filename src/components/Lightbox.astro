@@ -659,17 +659,18 @@ const payload = available.map((r) => ({
        on the rest. 1 is a sane default before JS has measured anything. */
     --shadow-scale: 1;
     box-shadow:
-      /* A tight, high-contrast rim on all sides — this is what defines
-         the mount's edge against a bright/warm glow backdrop, where a
-         soft-only shadow gets washed out. Kept small and symmetric on
-         purpose: it reads as a border, not as depth. */
-      0 0 calc(var(--shadow-scale) * 14px) calc(var(--shadow-scale) * 3px) rgba(0, 0, 0, 0.92),
-      /* The actual depth cue: offset down and blurred, with a negative
-         spread so it recedes inward rather than fattening the rim above
-         — a shadow cast by a light from above, not a halo around the
-         whole frame. This is what should read as "floating", not the rim. */
-      0 calc(var(--shadow-scale) * 28px) calc(var(--shadow-scale) * 50px) calc(var(--shadow-scale) * -12px) rgba(0, 0, 0, 0.75),
-      0 calc(var(--shadow-scale) * 9px) calc(var(--shadow-scale) * 20px) rgba(0, 0, 0, 0.55);
+      /* A faint rim, just enough to separate the mount's edge from a
+         bright/warm glow backdrop — intentionally minor now, so it reads
+         as a sliver of edge definition rather than a halo surrounding
+         the whole frame (that's the job of the shadow below, not this). */
+      0 0 calc(var(--shadow-scale) * 10px) calc(var(--shadow-scale) * 1.5px) rgba(0, 0, 0, 0.46),
+      /* The actual depth cue: offset well down and blurred, with a
+         negative spread so it recedes inward rather than fattening the
+         rim above — a shadow cast by a light from above, pushed out
+         further than before so the mount reads as sitting higher above
+         the surface, not just outlined by a darker edge. */
+      0 calc(var(--shadow-scale) * 40px) calc(var(--shadow-scale) * 64px) calc(var(--shadow-scale) * -14px) rgba(0, 0, 0, 0.38),
+      0 calc(var(--shadow-scale) * 14px) calc(var(--shadow-scale) * 24px) rgba(0, 0, 0, 0.28);
     /* Starts lifted/settling rather than just sitting there as the parent
        fades in — the mount (and its heavy shadow) rises into place on its
        own quick beat, timed to start the instant .is-open lands rather
@@ -693,11 +694,11 @@ const payload = available.map((r) => ({
      its resting depth, instead of the shadow just sitting there static
      through every navigation. */
   .lightbox-mount.is-settling {
-    transform: translateZ(0) translateY(-5px) scale(1.012);
+    transform: translateZ(0) translateY(-7px) scale(1.012);
     box-shadow:
-      0 0 calc(var(--shadow-scale) * 18px) calc(var(--shadow-scale) * 4px) rgba(0, 0, 0, 0.95),
-      0 calc(var(--shadow-scale) * 44px) calc(var(--shadow-scale) * 72px) calc(var(--shadow-scale) * -14px) rgba(0, 0, 0, 0.85),
-      0 calc(var(--shadow-scale) * 14px) calc(var(--shadow-scale) * 28px) rgba(0, 0, 0, 0.6);
+      0 0 calc(var(--shadow-scale) * 12px) calc(var(--shadow-scale) * 2px) rgba(0, 0, 0, 0.48),
+      0 calc(var(--shadow-scale) * 56px) calc(var(--shadow-scale) * 86px) calc(var(--shadow-scale) * -16px) rgba(0, 0, 0, 0.44),
+      0 calc(var(--shadow-scale) * 20px) calc(var(--shadow-scale) * 32px) rgba(0, 0, 0, 0.32);
   }
 
   :root[data-frames='off'] .lightbox-mount {
