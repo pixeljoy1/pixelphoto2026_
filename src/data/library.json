@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T10:06:17.452Z",
+  "generatedAt": "2026-12-21T10:10:26.276Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2137,6 +2137,42 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "Star Trails over the Dhauladhar, Dalhousie, Himachal Pradesh"
+    },
+    {
+      "id": 194,
+      "category": "LANDSCAPE",
+      "set": "High Himalaya Panoramas",
+      "year": "2026",
+      "fileName": "Pano3_Dalhousie_Final_2x_99.jpg",
+      "fileId": "1jvLyJpddwMDukJ2g8qgaTl0Lqaav0j_W",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dalhousie Valley, Pir Panjal & Dhauladhar Ranges, Himachal Pradesh"
+    },
+    {
+      "id": 195,
+      "category": "LANDSCAPE",
+      "set": "High Himalaya Panoramas",
+      "year": "2026",
+      "fileName": "Pano3_Dalhousie_Village_2x_99.jpg",
+      "fileId": "1l6I3qiUY0KWhAtUZrzeqxdzssTYEoLuX",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dalhousie Valley, Pir Panjal & Dhauladhar Ranges, Himachal Pradesh"
+    },
+    {
+      "id": 196,
+      "category": "LANDSCAPE",
+      "set": "High Himalaya Panoramas",
+      "year": "2026",
+      "fileName": "Pano3_Dalhousie_Portrait_2x_99.jpg",
+      "fileId": "1pUw9rEhpz0Xw0Y561GYHKp35tBjjZXQB",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dalhousie Valley, Pir Panjal & Dhauladhar Ranges, Himachal Pradesh"
     }
   ]
 }
