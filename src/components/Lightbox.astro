@@ -128,7 +128,29 @@ const payload = available.map((r) => ({
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-lightbox-next]');
       const glowEl = root.querySelector<HTMLElement>('[data-lightbox-glow]');
       const probeCanvas = root.querySelector<HTMLCanvasElement>('[data-lightbox-probe]');
+      const mountEl = root.querySelector<HTMLElement>('.lightbox-mount');
       if (!imgEl || !captionEl || !counterEl || !backdrop || !closeBtn) return;
+
+      // The shadow's size was fixed relative to the viewport, so it looked
+      // right on one photo's frame and comically oversized or invisible on
+      // another — a tall portrait moon shot and a 3:1 panorama render at
+      // very different mount sizes, but the shadow around them never
+      // changed. Scale it to the mount's OWN rendered size instead, each
+      // time a photo (of possibly a very different aspect ratio) loads in.
+      function updateShadowScale() {
+        if (!mountEl) return;
+        const rect = mountEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const size = (rect.width + rect.height) / 2;
+        const scale = Math.min(2.2, Math.max(0.5, size / 620));
+        mountEl.style.setProperty('--shadow-scale', String(scale));
+      }
+      window.addEventListener('resize', updateShadowScale);
+
+      function onImgReady(cb: () => void) {
+        if (imgEl!.complete && imgEl!.naturalWidth > 0) cb();
+        else imgEl!.addEventListener('load', cb, { once: true });
+      }
 
       // Ambient backdrop glow: sample a handful of points from the current
       // photo onto a tiny offscreen canvas and turn them into a soft, blurred
@@ -232,6 +254,22 @@ const payload = available.map((r) => ({
           counterEl.textContent = images.length > 1 ? `${currentIndex + 1} / ${images.length}` : '';
           requestAnimationFrame(() => imgEl.classList.remove('is-switching'));
           updateGlow(data.thumb);
+
+          // On a pic change (not the very first open — that already gets
+          // its own rise-in), the mount briefly lifts a touch higher with
+          // a deeper shadow as the new photo settles in, instead of the
+          // shadow just sitting there static — a small, deliberate cue
+          // that this is alive and responding to what's loading, not a
+          // flat image swap.
+          if (!skipFade) mountEl?.classList.add('is-settling');
+          onImgReady(() => {
+            updateShadowScale();
+            if (!skipFade) {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => mountEl?.classList.remove('is-settling'));
+              });
+            }
+          });
 
           const upgrade = new window.Image();
           upgrade.onload = () => {
@@ -613,51 +651,53 @@ const payload = available.map((r) => ({
     background: var(--paper);
     padding: var(--mount-pad);
     /* Own compositor layer, same reasoning as .lightbox-glow above. */
-    will-change: opacity, transform;
-    /* Fixed pixel sizes here looked fine at a ~1600px-wide viewport but
-       shrank to near-nothing — proportionally and in absolute screen
-       space — on a large/high-res desktop window, which is exactly where
-       this was reported invisible. Scaling with vw (clamped so it never
-       gets silly on a phone or a huge monitor) keeps the shadow reading
-       the same relative size everywhere. */
-    --shadow-core-spread: clamp(16px, 2.4vw, 56px);
-    --shadow-core-blur: clamp(24px, 3.4vw, 80px);
-    --shadow-ambient-blur: clamp(110px, 10vw, 220px);
-    --shadow-ambient-spread: clamp(26px, 3vw, 60px);
-    --shadow-drop-y: clamp(60px, 6vw, 130px);
-    --shadow-drop-blur: clamp(110px, 11vw, 220px);
+    will-change: opacity, transform, box-shadow;
+    /* Set per-instance by updateShadowScale() in the script below, from
+       the mount's own rendered size — a tall portrait frame, a square
+       nebula crop and a 3:1 panorama all render at very different sizes,
+       and a shadow fixed to the viewport looked right on one and wrong
+       on the rest. 1 is a sane default before JS has measured anything. */
+    --shadow-scale: 1;
     box-shadow:
-      /* Dark, high-contrast ring right against the mount, on all sides —
-         what actually reads as "a shadow" against a bright/warm glow
-         backdrop; against a sampled-color glow that's often brightest
-         closest to the frame, a thin or soft-only shadow gets washed out
-         completely on the left/right, where there's no floor to pool
-         against (unlike directly below). This one has to hold its own
-         contrast regardless of what's behind it. */
-      0 0 var(--shadow-core-blur) var(--shadow-core-spread) rgba(0, 0, 0, 1),
-      0 0 var(--shadow-ambient-blur) var(--shadow-ambient-spread) rgba(0, 0, 0, 0.65),
-      0 var(--shadow-drop-y) var(--shadow-drop-blur) calc(var(--shadow-drop-y) * -0.4) rgba(0, 0, 0, 0.88),
-      0 16px 32px rgba(0, 0, 0, 0.6);
+      /* A tight, high-contrast rim on all sides — this is what defines
+         the mount's edge against a bright/warm glow backdrop, where a
+         soft-only shadow gets washed out. Kept small and symmetric on
+         purpose: it reads as a border, not as depth. */
+      0 0 calc(var(--shadow-scale) * 14px) calc(var(--shadow-scale) * 3px) rgba(0, 0, 0, 0.92),
+      /* The actual depth cue: offset down and blurred, with a negative
+         spread so it recedes inward rather than fattening the rim above
+         — a shadow cast by a light from above, not a halo around the
+         whole frame. This is what should read as "floating", not the rim. */
+      0 calc(var(--shadow-scale) * 28px) calc(var(--shadow-scale) * 50px) calc(var(--shadow-scale) * -12px) rgba(0, 0, 0, 0.75),
+      0 calc(var(--shadow-scale) * 9px) calc(var(--shadow-scale) * 20px) rgba(0, 0, 0, 0.55);
     /* Starts lifted/settling rather than just sitting there as the parent
        fades in — the mount (and its heavy shadow) rises into place on its
        own quick beat, timed to start the instant .is-open lands rather
-       than trailing behind the backdrop fade. The shadow itself is never
-       animated directly (expensive to re-rasterize every frame) — instead
-       the whole layer, shadow included, is already painted once and just
-       carried along by the opacity/transform animation below, which is
-       cheap (compositor-only). A touch of overshoot on the settle reads
-       as a definite "drop into place" rather than a plain fade. */
+       than trailing behind the backdrop fade. */
     opacity: 0;
     transform: translateZ(0) translateY(42px) scale(0.93);
     transition:
       opacity 0.22s ease,
       transform 0.42s cubic-bezier(0.22, 1.42, 0.36, 1),
-      border-color 0.3s ease;
+      border-color 0.3s ease,
+      box-shadow 0.4s ease;
   }
 
   .lightbox.is-open .lightbox-mount {
     opacity: 1;
     transform: translateZ(0) translateY(0) scale(1);
+  }
+
+  /* Each pic change gives the mount a brief, deeper lift — the shadow
+     grows and the photo rises a touch higher before easing back down to
+     its resting depth, instead of the shadow just sitting there static
+     through every navigation. */
+  .lightbox-mount.is-settling {
+    transform: translateZ(0) translateY(-5px) scale(1.012);
+    box-shadow:
+      0 0 calc(var(--shadow-scale) * 18px) calc(var(--shadow-scale) * 4px) rgba(0, 0, 0, 0.95),
+      0 calc(var(--shadow-scale) * 44px) calc(var(--shadow-scale) * 72px) calc(var(--shadow-scale) * -14px) rgba(0, 0, 0, 0.85),
+      0 calc(var(--shadow-scale) * 14px) calc(var(--shadow-scale) * 28px) rgba(0, 0, 0, 0.6);
   }
 
   :root[data-frames='off'] .lightbox-mount {
