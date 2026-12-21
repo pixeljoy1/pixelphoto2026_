@@ -665,7 +665,8 @@ const payload = available.map((r) => ({
     --mount-pad: 0px;
     border-color: transparent;
     background: none;
-    box-shadow: none;
+    /* The floating shadow is a property of the dialog, not of the white
+       paper mount — it should still read even with the frame off. */
   }
 
   .lightbox-stage img {

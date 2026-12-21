@@ -57,6 +57,15 @@ export interface SetSummary {
   rows: LibraryRow[];
 }
 
+// Manual set order per discipline — sets not listed here keep falling back
+// to the order they first appear in the CSV. This exists because "first
+// appearance in the CSV" and "where it should actually sit in the gallery"
+// aren't always the same thing (a newest-added set might belong at the very
+// top, or several rows below where it happened to be typed in).
+const SET_ORDER: Partial<Record<DisciplineKey, string[]>> = {
+  landscape: ['High Himalaya Panoramas'],
+};
+
 function slugify(input: string): string {
   return input
     .toLowerCase()
@@ -79,6 +88,11 @@ export function summarize(): DisciplineSummary[] {
       if (!bySet.has(key)) bySet.set(key, []);
       bySet.get(key)!.push(row);
     }
+    // Sets appear in the order they first show up in the CSV (a Map
+    // preserves insertion order) rather than alphabetically, so a
+    // newly-added set lands wherever it was actually inserted in the
+    // narrative instead of wherever its name happens to sort.
+    const order = SET_ORDER[discipline.key];
     const sets: SetSummary[] = [...bySet.entries()]
       .map(([name, rs]) => ({
         slug: slugify(name),
@@ -87,7 +101,12 @@ export function summarize(): DisciplineSummary[] {
         year: rs[0]?.year,
         rows: rs.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)),
       }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => {
+        if (!order) return 0;
+        const ra = order.indexOf(a.name);
+        const rb = order.indexOf(b.name);
+        return (ra === -1 ? order.length : ra) - (rb === -1 ? order.length : rb);
+      });
 
     return {
       discipline,
