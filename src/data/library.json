@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T06:34:07.772Z",
+  "generatedAt": "2026-12-21T10:06:17.452Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2125,6 +2125,18 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "Heart Nebula (IC 1805), Natural HOO Palette, Cassiopeia"
+    },
+    {
+      "id": 193,
+      "category": "ASTRO",
+      "set": "Astro timelapses",
+      "year": "2026",
+      "fileName": "Dhauladhar_Final_3x_99.jpg",
+      "fileId": "1kC-mBtWaXi8lrRvc2-XwhdSyapxit9-0",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Star Trails over the Dhauladhar, Dalhousie, Himachal Pradesh"
     }
   ]
 }
