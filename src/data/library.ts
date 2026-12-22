@@ -63,7 +63,7 @@ export interface SetSummary {
 // aren't always the same thing (a newest-added set might belong at the very
 // top, or several rows below where it happened to be typed in).
 const SET_ORDER: Partial<Record<DisciplineKey, string[]>> = {
-  landscape: ['High Himalaya Panoramas'],
+  landscape: ['Dhauladhar Panoramas'],
 };
 
 function slugify(input: string): string {

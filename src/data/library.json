@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T15:20:53.480Z",
+  "generatedAt": "2026-12-22T03:18:57.317Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2192,7 +2192,7 @@
     {
       "id": 194,
       "category": "LANDSCAPE",
-      "set": "High Himalaya Panoramas",
+      "set": "Dhauladhar Panoramas",
       "year": "2026",
       "fileName": "Pano3_Dalhousie_Final_2x_99.jpg",
       "fileId": "1jvLyJpddwMDukJ2g8qgaTl0Lqaav0j_W",
@@ -2204,7 +2204,7 @@
     {
       "id": 195,
       "category": "LANDSCAPE",
-      "set": "High Himalaya Panoramas",
+      "set": "Dhauladhar Panoramas",
       "year": "2026",
       "fileName": "Pano3_Dalhousie_Village_2x_99.jpg",
       "fileId": "1l6I3qiUY0KWhAtUZrzeqxdzssTYEoLuX",
@@ -2216,7 +2216,7 @@
     {
       "id": 196,
       "category": "LANDSCAPE",
-      "set": "High Himalaya Panoramas",
+      "set": "Dhauladhar Panoramas",
       "year": "2026",
       "fileName": "Pano3_Dalhousie_Portrait_2x_99.jpg",
       "fileId": "1pUw9rEhpz0Xw0Y561GYHKp35tBjjZXQB",
@@ -2224,6 +2224,42 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "The Dalhousie Valley, Pir Panjal & Dhauladhar Ranges, Himachal Pradesh"
+    },
+    {
+      "id": 197,
+      "category": "LANDSCAPE",
+      "set": "Dhauladhar Panoramas",
+      "year": "2026",
+      "fileName": "Dhauladhar_Palampur_Pano3_Panorama_2x.jpg",
+      "fileId": "1T3Nx2CJZeCi8G_jmcCIL_SUSLBSUusc6",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dhauladhar Range at Golden Hour, Palampur, Himachal Pradesh"
+    },
+    {
+      "id": 198,
+      "category": "LANDSCAPE",
+      "set": "Dhauladhar Panoramas",
+      "year": "2026",
+      "fileName": "Palampur_Evening_Pano3_2x.jpg",
+      "fileId": "1xn83CtGAzrC8bBiIUuVKiKmLWmOvnhna",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dhauladhar Range at Dusk, Palampur, Himachal Pradesh"
+    },
+    {
+      "id": 199,
+      "category": "LANDSCAPE",
+      "set": "Dhauladhar Panoramas",
+      "year": "2026",
+      "fileName": "Palampur_Pano3_Final_Sky_2x_99.jpg",
+      "fileId": "1wEOv53AfnZqJc8osgF1fQ2BgR3hOpIYB",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "The Dhauladhar Range, Storm Light, Palampur, Himachal Pradesh"
     }
   ]
 }
