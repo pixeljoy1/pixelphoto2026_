@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T03:18:57.317Z",
+  "generatedAt": "2026-12-22T14:49:46.806Z",
   "source": "csv",
   "mode": "draft",
   "rows": [
@@ -2260,6 +2260,18 @@
       "onSite": true,
       "onSiteExplicitNo": false,
       "title": "The Dhauladhar Range, Storm Light, Palampur, Himachal Pradesh"
+    },
+    {
+      "id": 200,
+      "category": "ASTRO",
+      "set": "Deep sky",
+      "year": "2026",
+      "fileName": "M45_Pleiades_STARS_final.jpg",
+      "fileId": "17lT-fEuKE9hAT1GjVEG7MRxiMnWnTDRF",
+      "state": "EXPORTED",
+      "onSite": true,
+      "onSiteExplicitNo": false,
+      "title": "Pleiades (M45), The Seven Sisters, Taurus"
     }
   ]
 }
