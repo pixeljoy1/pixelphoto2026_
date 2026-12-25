@@ -398,6 +398,40 @@ const payload = available.map((r) => ({
   });
 </script>
 
+<style is:global>
+  /* Registering these as typed custom properties (vs. plain unregistered
+     ones) is what lets the browser interpolate color between values on
+     a transition — without this, a custom-property change is an instant
+     swap, no matter what transition is declared on the property that
+     reads it. This is what makes the glow cross-fade into the next
+     photo's colors instead of cutting straight to them. */
+  @property --glow-tl {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1a1a1d;
+  }
+  @property --glow-tr {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1a1a1d;
+  }
+  @property --glow-c {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1a1a1d;
+  }
+  @property --glow-bl {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1a1a1d;
+  }
+  @property --glow-br {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1a1a1d;
+  }
+</style>
+
 <style>
   .photo-grid {
     display: grid;
@@ -616,7 +650,17 @@ const payload = available.map((r) => ({
       radial-gradient(circle at 78% 78%, var(--glow-br) 0%, transparent 58%);
     filter: blur(110px) saturate(1.4) brightness(1.75);
     opacity: 0.6;
-    transition: opacity 0.6s ease;
+    /* The color transitions here are what make the glow cross-fade into
+       the next photo's palette instead of snapping — see the @property
+       block above, which is what makes a color transition on a custom
+       property possible at all. */
+    transition:
+      opacity 0.6s ease,
+      --glow-tl 0.7s ease,
+      --glow-tr 0.7s ease,
+      --glow-c 0.7s ease,
+      --glow-bl 0.7s ease,
+      --glow-br 0.7s ease;
   }
 
   .lightbox-glow.is-ready {
